@@ -2,6 +2,7 @@ import re
 import pandas as pd
 import json
 import os
+import subprocess
 from tqdm import tqdm
 from argparse import ArgumentParser
 from dotenv import load_dotenv
@@ -51,7 +52,8 @@ def _muti_process_run(rank, data, num_processes):
         output_file = os.path.basename(data["file"][i]).replace(".pdf", ".py")
         output_file = output_dir + "/" + output_file
 
-        code = data["response"][i] if data["response"][i] else ""
+        raw = data["response"][i]
+        code = raw if isinstance(raw, (str, dict)) else ""
         # Legacy format: response is a JSON string or dict with choices
         if isinstance(code, dict):
             try:
@@ -80,8 +82,8 @@ def _muti_process_run(rank, data, num_processes):
             variable_code = get_variable_code(os.path.basename(output_file))
             code = variable_code + "\n" + code
 
-        code = re.sub(r"plt\.savefig\(.*\n*", "", code, flags=re.S)
-        code = re.sub(r"plt.show\(.*\n*", "", code, flags=re.S)
+        code = re.sub(r"plt\.savefig\([^\)]*\)\s*\n?", "", code)
+        code = re.sub(r"plt\.show\([^\)]*\)\s*\n?", "", code)
         code = code.strip() + '\nplt.savefig("{}", bbox_inches="tight")'.format(
             output_file.replace(".py", f".pdf")
         )
@@ -95,7 +97,10 @@ def _muti_process_run(rank, data, num_processes):
             and "llava-v1.6-vicuna-13b-hf_EditAgent_results/edit_checker/3d_4.py"
             not in output_file
         ):
-            os.system("python3 " + output_file)
+            try:
+                subprocess.run(["python3", output_file], timeout=60, capture_output=True)
+            except (subprocess.TimeoutExpired, Exception) as e:
+                print(f"[WARN] code_checker: {output_file} failed: {e}")
 
 
 if __name__ == "__main__":
