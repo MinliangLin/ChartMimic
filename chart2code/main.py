@@ -1,15 +1,11 @@
-import sys
+import argparse
 import os
 import re
-import wandb
-import warnings
-import yaml
-import json
 import time
-import argparse
+
+import yaml
 from dotenv import load_dotenv
 from tasks import load_task
-
 
 TASKS = [
     "chart2code",

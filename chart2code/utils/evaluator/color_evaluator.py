@@ -73,7 +73,8 @@ class ColorEvaluator:
         self._calculate_metrics(generation_colors, golden_colors)
 
         redunant_file = os.environ["PROJECT_PATH"] + "/" + os.path.basename(golden_code_file).replace(".py", ".pdf")
-        os.remove(redunant_file)
+        if os.path.exists(redunant_file):
+            os.remove(redunant_file)
         # print(self.metrics)
 
 
@@ -98,14 +99,19 @@ class ColorEvaluator:
         os.system(f"python3 {code_log_texts_file}")
 
         if os.path.exists(output_file) == True:
+            import numpy as np  # noqa: F811,F401 - needed by eval()
             with open(output_file, 'r') as f:
                 colors = f.read()
+            try:
                 colors = eval(colors)
+            except Exception:
+                colors = []
             os.remove(output_file)
         else:
             colors = []
 
-        os.remove(code_log_texts_file)                        
+        if os.path.exists(code_log_texts_file):
+            os.remove(code_log_texts_file)
         
         # pdf_file = re.findall(r"plt\.savefig\('(.*)'\)", code)
         # if len(pdf_file) != 0:

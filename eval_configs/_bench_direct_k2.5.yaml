@@ -1,0 +1,22 @@
+agent:
+  name: DirectAgent
+  prompt_path: /mnt/dolphinfs/ssd_pool/docker/user/hadoop-basecv-hl/hadoop-basecv/user/linminliang/mllm_video_pipeline/tmp/ChartMimic/chart2code/prompts/DirectAgent/gpt-4-vision-preview.json
+
+llm:
+  k2.5:
+    name: gpt
+    engine: k2.5
+    context_length: 16384
+    max_tokens: 16384
+    temperature: 0.0
+    top_p: 1
+    retry_delays: 10
+    max_retry_iters: 15
+    stop: []
+
+run:
+  chart2code:
+    name: chart2code
+    dataset_dir: /mnt/dolphinfs/ssd_pool/docker/user/hadoop-basecv-hl/hadoop-basecv/user/linminliang/mllm_video_pipeline/tmp/ChartMimic/dataset/direct_600
+    result_dir: /mnt/dolphinfs/ssd_pool/docker/user/hadoop-basecv-hl/hadoop-basecv/user/linminliang/mllm_video_pipeline/tmp/ChartMimic/results/direct
+    num_processes: 1

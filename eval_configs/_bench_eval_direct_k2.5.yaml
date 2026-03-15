@@ -1,0 +1,24 @@
+agent:
+  name: DirectAgent
+  prompt_path: null
+
+llm:
+  k2.5:
+    name: gpt
+    engine: k2.5
+    context_length: 16384
+    max_tokens: 16384
+    temperature: 0.1
+    top_p: 0.95
+    retry_delays: 20
+    max_retry_iters: 15
+    stop: []
+
+run:
+  code4evaluation:
+    name: code4evaluation
+    original_dataset_dir: /mnt/dolphinfs/ssd_pool/docker/user/hadoop-basecv-hl/hadoop-basecv/user/linminliang/mllm_video_pipeline/tmp/ChartMimic/dataset/direct_600
+    generated_dataset_dir: /mnt/dolphinfs/ssd_pool/docker/user/hadoop-basecv-hl/hadoop-basecv/user/linminliang/mllm_video_pipeline/tmp/ChartMimic/results/direct
+    template_type: direct
+    num_processes: 20
+    result_dir: /mnt/dolphinfs/ssd_pool/docker/user/hadoop-basecv-hl/hadoop-basecv/user/linminliang/mllm_video_pipeline/tmp/ChartMimic/results/direct

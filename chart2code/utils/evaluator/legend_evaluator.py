@@ -29,7 +29,8 @@ class LegendEvaluator:
         self._calculate_metrics(generation_texts, golden_texts)
 
         redunant_file = os.environ["PROJECT_PATH"] + "/" + os.path.basename(golden_code_file).replace(".py", ".pdf")
-        os.remove(redunant_file)
+        if os.path.exists(redunant_file):
+            os.remove(redunant_file)
         # print(self.metrics)
 
 
@@ -53,13 +54,20 @@ class LegendEvaluator:
         
         os.system(f"python3 {code_log_texts_file}")
 
-        with open(output_file, 'r') as f:
-            texts = f.read()
-            texts = eval(texts)
+        if os.path.exists(output_file) == True:
+            import numpy as np  # noqa: F811,F401 - needed by eval()
+            with open(output_file, 'r') as f:
+                texts = f.read()
+            try:
+                texts = eval(texts)
+            except Exception:
+                texts = []
+            os.remove(output_file)
+        else:
+            texts = []
+        if os.path.exists(code_log_texts_file):
+            os.remove(code_log_texts_file)
 
-        os.remove(code_log_texts_file)
-        os.remove(output_file)
-        
         # pdf_file = re.findall(r"plt\.savefig\('(.*)'\)", code)
         # if len(pdf_file) != 0:
             # pdf_file = pdf_file[0]

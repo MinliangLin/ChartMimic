@@ -108,35 +108,57 @@ class Code4Evaluation(BaseTask):
                 + self.run_config["template_type"],
             )
 
-            text_evaluator(
-                generation_code_file=generated_py_file,
-                golden_code_file=original_py_file
+            zero_metrics = {"precision": 0, "recall": 0, "f1": 0}
+
+            try:
+                text_evaluator(
+                    generation_code_file=generated_py_file,
+                    golden_code_file=original_py_file
+                    )
+                t_metrics = dict(text_evaluator.metrics)
+            except Exception as e:
+                print(f"[WARN] text_evaluator failed for {generated_py_file}: {e}")
+                t_metrics = dict(zero_metrics)
+
+            try:
+                chart_type_evaluator(
+                    generation_code_file=generated_py_file,
+                    golden_code_file=original_py_file
                 )
+                ct_metrics = dict(chart_type_evaluator.metrics)
+            except Exception as e:
+                print(f"[WARN] chart_type_evaluator failed for {generated_py_file}: {e}")
+                ct_metrics = dict(zero_metrics)
 
-            chart_type_evaluator(
-                generation_code_file=generated_py_file,
-                golden_code_file=original_py_file
-            )
+            try:
+                color_evaluator(
+                    generation_code_file=generated_py_file,
+                    golden_code_file=original_py_file
+                )
+                co_metrics = dict(color_evaluator.metrics)
+            except Exception as e:
+                print(f"[WARN] color_evaluator failed for {generated_py_file}: {e}")
+                co_metrics = dict(zero_metrics)
 
-            color_evaluator(
-                generation_code_file=generated_py_file,
-                golden_code_file=original_py_file
-            )
-
-            layout_evaluator(
-                generation_code_file=generated_py_file,
-                golden_code_file=original_py_file
-            )
+            try:
+                layout_evaluator(
+                    generation_code_file=generated_py_file,
+                    golden_code_file=original_py_file
+                )
+                la_metrics = dict(layout_evaluator.metrics)
+            except Exception as e:
+                print(f"[WARN] layout_evaluator failed for {generated_py_file}: {e}")
+                la_metrics = dict(zero_metrics)
 
             with open(self.results_file + str(rank), "a", encoding="utf-8") as f:
                 json_str = json.dumps(
                     {
                         "orginial": self.dataset[sub_index[i]]["file"],
                         "generated": generated_py_file,
-                        "text_metrics": text_evaluator.metrics,
-                        "chart_type_metrics": chart_type_evaluator.metrics,
-                        "layout_metrics": layout_evaluator.metrics,
-                        "color_metrics": color_evaluator.metrics
+                        "text_metrics": t_metrics,
+                        "chart_type_metrics": ct_metrics,
+                        "layout_metrics": la_metrics,
+                        "color_metrics": co_metrics
                     }
                 )
                 f.write(json_str + "\n")

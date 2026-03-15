@@ -29,7 +29,8 @@ class OPENAI_GPT:
         self.context_length = context_length
         self.system_message = system_message
         self.client = OpenAI(
-            base_url=os.environ["OPENAI_BASE_URL"], api_key=os.environ["OPENAI_API_KEY"]
+            base_url=os.environ["OPENAI_BASE_URL"],
+            api_key=os.environ.get("OPENAI_API_KEY", "dummy"),
         )
 
     def generate(self, conversation):
@@ -47,7 +48,8 @@ class OPENAI_GPT:
                 time.sleep(self.retry_delays)
                 print(str(e))
                 continue
-            return response.json()
+            # Return text content directly for OpenAI-compatible servers
+            return response.choices[0].message.content
         return None
 
     def _convert_conversation(self, conversation):

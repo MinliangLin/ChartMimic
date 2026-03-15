@@ -62,13 +62,18 @@ class TextEvaluator:
         os.system(f"python3 {code_log_texts_file}")
 
         if os.path.exists(output_file) == True:
+            import numpy as np  # log output may contain np.float64 etc.
             with open(output_file, 'r') as f:
                 texts = f.read()
+            try:
                 texts = eval(texts)
+            except Exception:
+                texts = []
             os.remove(output_file)
         else:
             texts = []
-        os.remove(code_log_texts_file)
+        if os.path.exists(code_log_texts_file):
+            os.remove(code_log_texts_file)
         
         # pdf_file = re.findall(r"plt\.savefig\('(.*)'\)", code)
         # if len(pdf_file) != 0:

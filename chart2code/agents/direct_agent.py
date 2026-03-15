@@ -1,8 +1,6 @@
 from agents.base_agent import BaseAgent
 from common.registry import registry
 import json
-import base64
-import PyPDF2
 import os
 import pandas as pd
 

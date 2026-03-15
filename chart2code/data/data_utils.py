@@ -127,20 +127,23 @@ class GPT4EvaluationDataset:
                 print("Converting pdf to png: ", data)
                 self._convert_single_page_pdf_to_png(data, data.replace(".pdf", ".png"))
         # check all the raw data files have corresponding generated png files
+        filtered_raw_data = []
         for data in self.raw_data:
             # all the generated files are default to be pdf
             generated_pdf_file = data.replace(
                 original_dataset_dir, f"{generated_dataset_dir}"
             )
             if not os.path.exists(generated_pdf_file):
-                print("Generated file not found: ", generated_pdf_file)
-                raise FileNotFoundError
+                print("Generated file not found (skipping): ", generated_pdf_file)
+                continue
             else:
                 if not os.path.exists(generated_pdf_file.replace(".pdf", ".png")):
                     print("Converting pdf to png: ", generated_pdf_file)
                     self._convert_single_page_pdf_to_png(
                         generated_pdf_file, generated_pdf_file.replace(".pdf", ".png")
                     )
+                filtered_raw_data.append(data)
+        self.raw_data = filtered_raw_data
         new_raw = []
         for _ in tqdm(range(len(self.raw_data))):
             if not self._is_png_white(

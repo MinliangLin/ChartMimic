@@ -29,8 +29,8 @@ class ChartTypeEvaluator:
         self._calculate_metrics(generation_chart_types, golden_chart_types)
 
         redunant_file = os.environ["PROJECT_PATH"] + "/" + os.path.basename(golden_code_file).replace(".py", ".pdf")
-        # if os.path.exists(redunant_file) == True:
-        os.remove(redunant_file)
+        if os.path.exists(redunant_file):
+            os.remove(redunant_file)
 
         # print(self.metrics)
     
@@ -52,13 +52,18 @@ class ChartTypeEvaluator:
         os.system(f"python {code_log_chart_types_file}")
 
         if os.path.exists(output_file) == True:
+            import numpy as np  # noqa: F811,F401 - needed by eval()
             with open(output_file, "r") as f:
                 chart_types = f.read()
+            try:
                 chart_types = eval(chart_types)
+            except Exception:
+                chart_types = {}
             os.remove(output_file)
         else:
             chart_types = {}
-        os.remove(code_log_chart_types_file)
+        if os.path.exists(code_log_chart_types_file):
+            os.remove(code_log_chart_types_file)
         
         # pdf_file = re.findall(r"plt\.savefig\('(.*)'\)", code)
         # if len(pdf_file) != 0:
